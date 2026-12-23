@@ -1,6 +1,5 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>INNOS Solar Lab 3D</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="claude:search" content="3D solar and battery system designer with a built-in engineering lab. Place panels, batteries, inverters and breakers, wire them, then watch live monitoring, controls, real inverter fault injection and calculators for power, battery runtime, PV arrays and cable size. Similar to EdrawMax wiring diagrams but in 3D.">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>INNOS SOLAR DESIGNER 3D</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1320"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="INNOS Solar Designer 3D: design, wire and simulate solar and battery systems in 3D, with a built-in inverter, fault and sizing lab.">
 <style>
 /* Layout: bench view. Left = the inverter, power flow and live readings. Right = everything you can change. */
 :root{
@@ -148,7 +147,55 @@ body{padding:0;display:flex;flex-direction:column;overflow:hidden}
   #side{border-left:0;border-top:1px solid var(--line);padding-left:16px;padding-right:16px}
 }
 </style>
-<style>.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}.kp div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}.kp small{display:block;color:var(--mute);font-size:11px}.kp b{font:600 17px var(--mono)}#trend{width:100%;height:150px;background:#0e1319;border-radius:8px}.lb{display:block;margin:12px 0;color:var(--mute)}.lb input[type=range],.lb select{width:100%}.lb b{float:right;color:var(--fg)}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.row input{width:70px;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}.tabs{flex-wrap:wrap}.bad{color:#ffb0aa}.ok{color:var(--good)}</style></head><body>
+<style>.kp{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:8px 0}.kp div{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}.kp small{display:block;color:var(--mute);font-size:11px}.kp b{font:600 17px var(--mono)}#trend{width:100%;height:150px;background:#0e1319;border-radius:8px}.lb{display:block;margin:12px 0;color:var(--mute)}.lb input[type=range],.lb select{width:100%}.lb b{float:right;color:var(--fg)}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.row input{width:70px;background:var(--panel2);color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:6px}.tabs{flex-wrap:wrap}.bad{color:#ffb0aa}.ok{color:var(--good)}</style><style id="shell">:root{--bg:#0b1320;--panel:#111c2c;--panel2:#172640;--line:#25395a;--fg:#dbe6f5;--mute:#7f93b2;--accent:#f5b301}
+body{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
+button.btn.on{background:#3a2f0a;border-color:var(--accent)}
+.tab.on{border-color:var(--accent)}
+#shMb{display:flex;align-items:center;flex:0 0 auto;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+#shMb b{color:var(--accent);padding:0 12px;white-space:nowrap;font-size:13px;letter-spacing:.3px}
+#shMb button{border:0;background:none;color:var(--fg);font:inherit;border-radius:0;min-height:42px;padding:0 14px;cursor:pointer}
+#shMb button.on{background:var(--panel2)}
+#shDd{position:fixed;z-index:60;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-width:220px;max-height:70dvh;overflow:auto;display:none;box-shadow:0 10px 30px #000a}
+#shDd button{display:flex;width:100%;justify-content:space-between;gap:16px;border:0;background:none;color:var(--fg);font:inherit;min-height:44px;padding:0 14px;text-align:left;cursor:pointer}
+#shDd button:hover{background:var(--panel2)}#shDd i{color:var(--mute);font-style:normal;font-size:12px}
+#shTb{display:flex;flex:0 0 auto;gap:4px;padding:4px 6px;background:var(--panel);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+#shTb button{flex:0 0 auto;min-width:50px;min-height:50px;padding:2px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;font:10px var(--sans);color:var(--mute);gap:1px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+#shTb button span{font-size:18px;color:var(--fg);line-height:1}#shTb button:active{background:#22375c}
+#shTb hr{border:0;border-left:1px solid var(--line);margin:4px 2px}
+header.top{min-width:0;width:100%;max-width:100%;justify-content:flex-start;flex:0 0 auto;overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;padding-top:4px;padding-bottom:4px}
+header.top h1,header.top .grp:first-of-type{display:none}
+header.top .grp{flex-wrap:nowrap;white-space:nowrap}
+.app{grid-template-columns:250px minmax(0,1fr) 370px}
+#pal{display:flex;flex-direction:column}
+#shSrch{width:100%;min-height:40px;margin:2px 0 4px;background:#0b1626;border:1px solid var(--line);border-radius:6px;color:var(--fg);padding:0 8px;font:inherit}
+.pbtn{min-height:42px}
+#shBp{flex:0 0 auto;background:var(--panel);border-top:1px solid var(--line);height:122px;display:flex;flex-direction:column}
+#shBt{display:flex;border-bottom:1px solid var(--line)}
+#shBt button{border:0;border-radius:0;background:none;color:var(--mute);font:inherit;min-height:34px;padding:0 14px;cursor:pointer}
+#shBt button.on{color:var(--accent);box-shadow:inset 0 -2px var(--accent)}
+#shBb{flex:1;overflow:auto;padding:4px 10px;font:12px/1.5 var(--mono);color:var(--mute)}
+#shBb .k{color:var(--fg)}#shBb .live{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:0 14px}
+#shMd{position:fixed;inset:0;background:#000a;z-index:70;display:none;place-items:center}
+#shMd>div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;width:min(92vw,460px);max-height:80dvh;overflow:auto}
+#shMd h2{margin:0 0 8px;font-size:17px;text-transform:none;letter-spacing:0;color:var(--fg)}#shMd p,#shMd li{color:var(--mute)}
+@media (max-width:900px){
+ body{overflow:hidden;height:100dvh}html{height:100%}
+ .app{display:grid;grid-template-columns:minmax(0,1fr)}
+ .stage{height:100%}
+ #pal,#side{position:fixed;z-index:50;top:var(--shTop,0px);bottom:var(--shBot,0px);transition:transform .2s;padding-top:8px}
+ #pal{left:0;width:min(86vw,320px);transform:translateX(-102%);border-right:1px solid var(--line);flex-direction:column;overflow-y:auto;overflow-x:hidden;padding:8px}
+ #pal h3{display:block}.pbtn{width:100%;white-space:normal;margin:0 0 5px}
+ #side{right:0;width:min(94vw,390px);transform:translateX(102%);border-left:1px solid var(--line);border-top:0;padding-left:12px;padding-right:12px}
+ #pal.open,#side.open{transform:none;box-shadow:0 0 40px #000c}
+ #shBp{height:100px}
+ #hintbar{display:none}
+}
+@media (prefers-reduced-motion:reduce){#pal,#side{transition:none}}
+</style></head><body>
+<div id="shMb"><b>INNOS SOLAR DESIGNER 3D</b></div>
+<div id="shTb"></div>
+<div id="shDd"></div><div id="shMd"><div></div></div>
+
 <header class="top">
  <h1>Solar 3D designer</h1>
  <div class="grp"><button class="btn" id="btnAuto2" onclick="tab('design')">Auto design</button><button class="btn" id="btnSave">Save</button><button class="btn" id="btnLoad">Load</button><input type="file" id="fileIn" accept="application/json" hidden><button class="btn" id="btnClear">Clear</button></div>
@@ -244,6 +291,7 @@ body{padding:0;display:flex;flex-direction:column;overflow:hidden}
   <div class="tp" id="tp-log" hidden><div id="log"></div></div>
  </aside>
 </div>
+<div id="shBp"><div id="shBt"><button data-t="live" class="on">Live readings</button><button data-t="log">Engineering log</button></div><div id="shBb"></div></div>
 <canvas id="cvx" hidden></canvas>
 <script>"use strict";
 const $=(s,r=document)=>r.querySelector(s);
@@ -2163,4 +2211,135 @@ document.addEventListener('click',e=>{const el=e.target.closest('#hd-body [data-
  setTimeout(()=>__HD.render(),0)},true);
 })();
 </script>
+<script>(()=>{"use strict";
+const Q=s=>document.querySelector(s),mobile=()=>innerWidth<=900;
+let pname="Untitled project",clip=null,btab="live",lastSpeed="60";
+const say=m=>{try{toast(m)}catch(e){}};
+/* ----- drawers sit below the bars ----- */
+const setTop=()=>{const s=document.documentElement.style;s.setProperty("--shTop",Math.round(Q("header.top").getBoundingClientRect().bottom)+"px");s.setProperty("--shBot",Math.round(innerHeight-Q("#shBp").getBoundingClientRect().top)+"px")};
+setTop();addEventListener("resize",setTop);new ResizeObserver(setTop).observe(Q("header.top"));setTimeout(setTop,0);
+/* ----- drawers ----- */
+function drawer(id,open){const el=Q(id),o=open==null?!el.classList.contains("open"):open;if(o)document.querySelectorAll("#pal,#side").forEach(x=>x.classList.remove("open"));if(mobile())el.classList.toggle("open",o)}
+function closeDrawers(){document.querySelectorAll("#pal,#side").forEach(x=>x.classList.remove("open"))}
+function openSide(t){const on=Q(".tab.on");if(mobile()&&Q("#side").classList.contains("open")&&on&&on.dataset.tab===t){closeDrawers();return}tab(t);drawer("#side",true)}
+Q("#cv").addEventListener("pointerdown",closeDrawers);
+/* ----- editing ----- */
+const need=()=>SEL&&SEL.kind==="c"?compById(SEL.id):null;
+function copy(){const c=need();if(!c)return say("Select a device first.");clip={type:c.type,rot:c.rot,p:JSON.parse(JSON.stringify(c.p))};say("Copied "+T[c.type].name)}
+function paste(){if(!clip)return say("Nothing copied yet.");const n=addComp(clip.type,undefined,undefined,JSON.parse(JSON.stringify(clip.p)));if(n){n.rot=clip.rot;markDirty()}}
+function dup(){if(!need())return say("Select a device first.");copy();paste()}
+function rot(){const c=need();if(!c)return say("Select a device first.");c.rot=(c.rot+90)%360;markDirty()}
+function del(){if(!SEL)return say("Select a device or cable first.");delSel()}
+const hist=id=>{const b=Q("#"+id);if(b)b.click()};
+function pause(){const s=Q("#speed");if(s.value!=="0"){lastSpeed=s.value;s.value="0"}else s.value=lastSpeed;s.dispatchEvent(new Event("change"));say(s.value==="0"?"Simulation paused":"Simulation running")}
+const zoom=f=>{CAM.dist=clamp(CAM.dist*f,1.5,40)};
+/* ----- modal ----- */
+function modal(h){const m=Q("#shMd");m.firstElementChild.innerHTML=h+'<p><button class="btn" id="shMc">Close</button></p>';m.style.display="grid";Q("#shMc").onclick=()=>m.style.display="none"}
+Q("#shMd").onclick=e=>{if(e.target.id==="shMd")e.target.style.display="none"};
+/* ----- storage ----- */
+const db=new Promise((ok,no)=>{try{const r=indexedDB.open("innos-designer-3d",1);r.onupgradeneeded=()=>r.result.createObjectStore("p");r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(x){no(x)}});
+const dbx=async(m,...a)=>{const d=await db;return new Promise((ok,no)=>{const q=d.transaction("p",/^get/.test(m)?"readonly":"readwrite").objectStore("p")[m](...a);q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)})};
+async function save(){try{await dbx("put",JSON.stringify(serialize()),"proj:"+pname);say('Saved "'+pname+'" on this device')}catch(e){say("Storage unavailable. Use Export design instead.")}}
+function saveAs(){const n=prompt("Project name",pname);if(n&&n.trim()){pname=n.trim();save()}}
+function newP(){if(COMPS.length&&!confirm("Start a new project? Unsaved changes will be lost."))return;pname="Untitled project";Q("#btnClear").click()}
+async function openDlg(){try{const ks=(await dbx("getAllKeys")).filter(k=>k.startsWith("proj:"));modal("<h2>Open project</h2>"+(ks.length?ks.map(k=>'<p style="display:flex;gap:6px"><button class="btn" data-o="'+encodeURIComponent(k)+'" style="flex:1;text-align:left">'+k.slice(5).replace(/[<&>]/g,"")+'</button><button class="btn" data-x="'+encodeURIComponent(k)+'" aria-label="Delete">🗑</button></p>').join(""):"<p>No saved projects yet. Use File › Save.</p>"));
+ Q("#shMd").firstElementChild.onclick=async e=>{const o=e.target.dataset.o,x=e.target.dataset.x;if(o){const k=decodeURIComponent(o);try{restore(JSON.parse(await dbx("get",k)));pname=k.slice(5);markDirty();Q("#shMd").style.display="none";say("Opened "+pname)}catch(er){say("That project could not be read.")}}else if(x&&confirm("Delete this saved project?")){await dbx("delete",decodeURIComponent(x));openDlg()}}}catch(e){say("Storage unavailable in this browser.")}}
+function dl(name,blob){const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+const fn=()=>pname.replace(/[^\w\-]+/g,"_")||"project";
+const expJ=()=>{dl(fn()+".solar3d.json",new Blob([JSON.stringify(serialize())],{type:"application/json"}));say("Design exported")};
+const expP=()=>Q("#cv").toBlob(b=>{if(b){dl(fn()+".png",b);say("PNG exported")}else say("PNG export failed")});
+function about(){modal('<h2>INNOS SOLAR DESIGNER 3D</h2><p>The Solar Lab engine inside the Stage 1 workspace. Everything from Solar Lab is unchanged: 3D bench, wiring, solver, FR5K-SP inverter, faults, sun, house, auto design and calculators.</p><ul><li>Tap or click a library item to place it. Drag a round terminal onto another to run a cable.</li><li>Drag a device to move it. Double-click breakers and loads to switch them.</li><li>One finger turns the view around the centre, two fingers pinch to zoom. Double-tap, then drag, moves the whole view. View › Re-centre resets it.</li><li>Solar › Connect panels sets series and parallel wiring.</li><li>Keys: Del, Ctrl+Z/Y, Ctrl+C/V/D, R rotate, Ctrl+S save.</li><li>Changes autosave on this device. File › Export design keeps a backup file.</li></ul>')}
+/* ----- menus ----- */
+const M={File:[["New project",newP],["Save","Ctrl+S",save],["Save as…",saveAs],["Open…",openDlg],["Export design (.json)",expJ],["Import design…",()=>Q("#btnLoad").click()],["Export PNG",expP]],
+Edit:[["Undo","Ctrl+Z",()=>hist("undoB")],["Redo","Ctrl+Y",()=>hist("redoB")],["Copy","Ctrl+C",copy],["Paste","Ctrl+V",paste],["Duplicate","Ctrl+D",dup],["Rotate 90°","R",rot],["Delete","Del",del],["Clear canvas",()=>{if(!COMPS.length||confirm("Remove everything from the canvas?"))Q("#btnClear").click()}]],
+View:[["Isometric",()=>view("home")],["Top",()=>view("top")],["Front",()=>view("front")],["Re-centre view",()=>recenter()],["Focus on selected",()=>Q("#zFocus").click()],["Zoom in",()=>zoom(.8)],["Zoom out",()=>zoom(1.25)],["Component library",()=>mobile()?drawer("#pal"):Q("#shSrch").focus()],["Properties",()=>openSide("insp")]],
+Insert:[["Component library",()=>mobile()?drawer("#pal"):Q("#shSrch").focus()],["Auto design…",()=>openSide("design")],["House…",()=>openSide("house")]],
+Solar:[["Connect panels (series / parallel)…",pvDlg],["Sun and panel angles",()=>openSide("sun")],["House",()=>openSide("house")],["Auto design",()=>openSide("design")]],
+Simulation:[["Run / pause",pause],["Day cycle",()=>Q("#dayc").click()],["Inverter panel",()=>openSide("inv")],["Live monitor",()=>openSide("mon")],["Controls",()=>openSide("ctl")],["Fault diagnosis",()=>openSide("flt")]],
+Engineering:[["Summary",()=>openSide("sum")],["Calculators",()=>openSide("calc")],["Duties",()=>openSide("duty")],["Load panel",()=>openSide("lds")],["Log",()=>openSide("log")]],
+Help:[["Controls and about",about]]};
+let openM=null;
+function hide(){Q("#shDd").style.display="none";openM=null;document.querySelectorAll("#shMb button").forEach(b=>b.classList.remove("on"))}
+Object.keys(M).forEach(k=>{const b=document.createElement("button");b.textContent=k;b.onclick=e=>{e.stopPropagation();if(openM===k)return hide();hide();openM=k;b.classList.add("on");const dd=Q("#shDd");dd.innerHTML=M[k].map((m,i)=>'<button data-m="'+i+'">'+m[0]+(m.length>2?"<i>"+m[1]+"</i>":"")+"</button>").join("");const r=b.getBoundingClientRect();dd.style.display="block";dd.style.top=r.bottom+"px";dd.style.left=Math.max(0,Math.min(r.left,innerWidth-230))+"px"};Q("#shMb").appendChild(b)});
+Q("#shDd").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=M[openM][+b.dataset.m];hide();m[m.length-1]()};
+document.addEventListener("click",e=>{if(!e.target.closest("#shDd"))hide()});
+/* ----- toolbar ----- */
+const TB=[["↶","Undo",()=>hist("undoB")],["↷","Redo",()=>hist("redoB")],0,["⧉","Copy",copy],["📋","Paste",paste],["❐","Duplicate",dup],["⟳","Rotate",rot],["🗑","Delete",del],0,["☰","Library",()=>mobile()?drawer("#pal"):Q("#shSrch").focus()],["⚙","Properties",()=>openSide("insp")],["▣","Inverter",()=>openSide("inv")],["⏯","Run/Pause",pause],["💾","Save",save]];
+Q("#shTb").innerHTML=TB.map((t,i)=>t?'<button data-i="'+i+'" aria-label="'+t[1]+'"><span>'+t[0]+"</span>"+t[1]+"</button>":"<hr>").join("");
+Q("#shTb").onclick=e=>{const b=e.target.closest("[data-i]");if(b)TB[+b.dataset.i][2]()};
+/* ----- library search ----- */
+const pal=Q("#pal"),sr=document.createElement("input");sr.id="shSrch";sr.type="search";sr.placeholder="Search components";sr.setAttribute("aria-label","Search components");pal.insertBefore(sr,pal.firstChild);
+sr.oninput=()=>{const q=sr.value.trim().toLowerCase();let h3=null,any=false;const flush=()=>{if(h3)h3.style.display=any||!q?"":"none"};[...pal.children].forEach(el=>{if(el.tagName==="H3"){flush();h3=el;any=false}else if(el.classList.contains("pbtn")){const s=!q||el.textContent.toLowerCase().includes(q);el.style.display=s?"":"none";if(s)any=true}});flush()};
+pal.addEventListener("click",e=>{if(e.target.dataset&&e.target.dataset.add&&mobile())closeDrawers()});
+/* ----- keys ----- */
+addEventListener("keydown",e=>{if(/INPUT|TEXTAREA|SELECT/.test((e.target||{}).tagName))return;const c=e.ctrlKey||e.metaKey,k=e.key.toLowerCase();
+ if(c&&k==="c"){copy()}else if(c&&k==="v"){paste()}else if(c&&k==="d"){e.preventDefault();dup()}else if(c&&k==="s"){e.preventDefault();save()}else if(!c&&k==="r"){rot()}});
+/* ----- bottom panel ----- */
+const bb=Q("#shBb");
+document.querySelectorAll("#shBt button").forEach(b=>b.onclick=()=>{btab=b.dataset.t;document.querySelectorAll("#shBt button").forEach(x=>x.classList.toggle("on",x===b));paint()});
+const f=(x,d)=>(+x||0).toFixed(d);
+function paint(){try{const m=S.sim;
+ if(btab==="log"){bb.innerHTML=LOGS.slice().reverse().slice(0,40).join("<br>")||"No events yet."}
+ else{const R=(a,b)=>'<div><span class="k">'+a+"</span> "+b+"</div>",al=[...m.A].map(c=>c).join(", ");
+  bb.innerHTML='<div class="live">'+R("Project",pname.replace(/[<&>]/g,""))+R("Inverter",m.mode==="fault"?"FAULT "+m.fault:m.mode)+R("Sun",f(ENV.irr,0)+" W/m²")+R("PV",f(m.pvW,0)+" W")+R("Battery",f(m.vb,1)+" V "+f(m.ib,1)+" A")+R("SOC",f(S.bat.soc,1)+" %")+R("Output",f(m.out.w,0)+" W ("+f(m.out.pct,0)+" %)")+R("Heatsink",f(m.temp,0)+" °C")+R("Devices",COMPS.length+" · "+WIRES.length+" cables")+R("Alarms",al||"none")+"</div>"}}catch(e){}}
+setInterval(paint,500);paint();
+
+/* ----- double-tap then drag: move the whole view instead of orbiting ----- */
+const cv=Q("#cv");let tap={ok:false,t:0,x:0,y:0,down:null};
+const cp=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener("pointerdown",e=>{const[x,y]=cp(e),now=performance.now();
+ if(typeof DRAG==="undefined"||!DRAG||DRAG.mode!=="orbit"){tap.ok=false;tap.down=null;return}
+ if(tap.ok&&now-tap.t<420&&Math.hypot(x-tap.x,y-tap.y)<48){DRAG.mode="pan";tap.ok=false;tap.down=null;say("Move mode: drag to shift the whole system")}
+ else{tap.ok=false;tap.down={x,y,id:e.pointerId}}});
+cv.addEventListener("pointerup",e=>{if(tap.down&&tap.down.id===e.pointerId){const[x,y]=cp(e);if(Math.hypot(x-tap.down.x,y-tap.down.y)<12){tap.ok=true;tap.t=performance.now();tap.x=x;tap.y=y}tap.down=null}});
+const recenter=()=>{CAM.t[0]=0;CAM.t[1]=.7;CAM.t[2]=0;say("View centred")};
+const hb=Q("#hintbar");if(hb)hb.textContent+=" Drag empty space to turn around the centre. Double-tap, then drag, to move the whole view.";
+/* ----- connect panels in series / parallel (hidden under Solar menu) ----- */
+function pvInfo(mode,n,m){const all=COMPS.filter(c=>c.type==="pv"),w=all[0]?all[0].p.w:550,sp=PV_SPECS[w]||PV_SPECS[250],imp=w/sp.vmp,ser=mode==="S"?n:m,par=mode==="S"?m:n;
+ return{need:n*m,have:all.length,vmp:ser*sp.vmp,voc:ser*sp.voc,imp:par*imp,p:n*m*w}}
+function connectPV(mode,n,m,arrange){
+ const need=n*m;let pvs=COMPS.filter(c=>c.type==="pv");
+ const base=pvs[0]?JSON.parse(JSON.stringify(pvs[0].p)):{w:550};
+ pvs.sort((a,b)=>Math.round(a.z*5)-Math.round(b.z*5)||a.x-b.x);
+ let added=0;while(pvs.length<need){const c=addComp("pv",undefined,undefined,JSON.parse(JSON.stringify(base)),false);if(!c)break;pvs.push(c);added++}
+ const use=pvs.slice(0,need),ids=new Set(pvs.map(c=>c.id)),ext={P:null,N:null};
+ for(const w of WIRES)for(const[s,o]of[[w.a,w.b],[w.b,w.a]])if(ids.has(s.c)&&!ids.has(o.c)){const tm=termInfo(compById(s.c),s.t);if(tm&&!ext[tm.pol])ext[tm.pol]={c:o.c,t:o.t}}
+ WIRES=WIRES.filter(w=>!(ids.has(w.a.c)||ids.has(w.b.c)));
+ const rows=[];for(let j=0;j<m;j++)rows.push(use.slice(j*n,(j+1)*n));
+ if(arrange){const sp=PV_SPECS[base.w]||PV_SPECS[250],dx=sp.W+.12,dz=sp.L*Math.cos((base.tilt==null?20:base.tilt)*Math.PI/180)+.3;let cx=0,cz=0;use.forEach(c=>{cx+=c.x;cz+=c.z});cx/=use.length;cz/=use.length;
+  rows.forEach((r,j)=>r.forEach((c,i)=>{c.x=Math.round((cx+(i-(n-1)/2)*dx)*20)/20;c.z=Math.round((cz+(j-(m-1)/2)*dz)*20)/20}))}
+ const W=(a,ta,b,tb)=>addWire({c:a.id,t:ta},{c:b.id,t:tb},undefined,true);
+ let plus,minus;
+ if(mode==="S"){rows.forEach(r=>{for(let i=0;i<n-1;i++)W(r[i],"N",r[i+1],"P")});
+  for(let j=0;j<m-1;j++){W(rows[j][0],"P",rows[j+1][0],"P");W(rows[j][n-1],"N",rows[j+1][n-1],"N")}
+  plus=rows[0][0];minus=rows[0][n-1]}
+ else{rows.forEach(r=>{for(let i=0;i<n-1;i++){W(r[i],"P",r[i+1],"P");W(r[i],"N",r[i+1],"N")}});
+  for(let j=0;j<m-1;j++)W(rows[j][n-1],"N",rows[j+1][0],"P");
+  plus=rows[0][0];minus=rows[m-1][0]}
+ let to=ext;
+ if(!ext.P&&!ext.N){const d=COMPS.filter(c=>(c.type==="hybrid"||c.type==="pwm")&&!WIRES.some(w=>(w.a.c===c.id&&w.a.t==="pvP")||(w.b.c===c.id&&w.b.t==="pvP")));if(d.length===1)to={P:{c:d[0].id,t:"pvP"},N:{c:d[0].id,t:"pvN"}}}
+ let joined=0;
+ if(to.P&&addWire({c:plus.id,t:"P"},to.P,undefined,true))joined++;
+ if(to.N&&addWire({c:minus.id,t:"N"},to.N,undefined,true))joined++;
+ SEL=null;inspector();markDirty();
+ const I=pvInfo(mode,n,m);
+ return need+" panels connected"+(added?" ("+added+" added)":"")+(pvs.length>need?"; "+(pvs.length-need)+" left unconnected":"")+". "+(joined===2?"Array joined to the existing + and - connections.":joined?"One end joined; check the other end.":"Array ends are free: + on the first panel, - on the last.")}
+function warnPV(i){const w=[],hy=COMPS.some(c=>c.type==="hybrid"),br=COMPS.filter(c=>c.type==="brkDC").map(c=>c.p.rate),lim=br.length?Math.min(...br):0;
+ if(hy){if(i.vmp*.9<90)w.push("voltage is below the inverter's 90 to 450 V window, so no solar power");else if(i.vmp>450)w.push("voltage is above the 450 V window");if(i.voc>500)w.push("open-circuit voltage is above 500 V and would destroy the inverter");if(i.imp>22)w.push("current is above the 22 A input limit, so output is clipped")}
+ if(lim&&i.imp>lim)w.push("current is above your DC breaker ("+lim+" A) and it will trip");
+ return w.length?"Warning: "+w.join("; ")+". ":""}
+function pvDlg(){
+ modal('<h2>Connect solar panels</h2><div class="ctl"><label>How</label><span><select id="pvMode"><option value="S">Strings: panels in series, strings in parallel</option><option value="B">Blocks: panels in parallel, blocks in series</option></select></span></div>'+
+ '<div class="ctl"><label id="pvLn">Panels in series in each string</label><span><input type="number" id="pvN" value="2" min="1" max="20" style="width:70px"></span></div>'+
+ '<div class="ctl"><label id="pvLm">Strings in parallel</label><span><input type="number" id="pvM" value="2" min="1" max="20" style="width:70px"></span></div>'+
+ '<label class="sw"><input type="checkbox" id="pvArr"> Arrange the panels neatly in rows</label><p id="pvPrev"></p><p><button class="btn on" id="pvGo">Connect</button></p>');
+ const g=id=>Q("#"+id),upd=()=>{const mode=g("pvMode").value,n=Math.max(1,Math.min(20,Math.round(+g("pvN").value||1))),m=Math.max(1,Math.min(20,Math.round(+g("pvM").value||1)));
+  g("pvLn").textContent=mode==="S"?"Panels in series in each string":"Panels in parallel in each block";g("pvLm").textContent=mode==="S"?"Strings in parallel":"Blocks in series";
+  const i=pvInfo(mode,n,m);g("pvPrev").textContent=warnPV(i)+"Needs "+i.need+" panels (on canvas: "+i.have+(i.have<i.need?", "+(i.need-i.have)+" will be added":"")+"). Array: "+i.vmp.toFixed(1)+" V at max power, "+i.voc.toFixed(1)+" V open-circuit, "+i.imp.toFixed(1)+" A, "+i.p+" W."};
+ ["pvMode","pvN","pvM"].forEach(id=>g(id).addEventListener("input",upd));upd();
+ g("pvGo").onclick=()=>{const mode=g("pvMode").value,n=Math.max(1,Math.min(20,Math.round(+g("pvN").value||1))),m=Math.max(1,Math.min(20,Math.round(+g("pvM").value||1)));
+  if(n*m>40)return say("Please use 40 panels or fewer.");const r=connectPV(mode,n,m,g("pvArr").checked);Q("#shMd").style.display="none";say(r)}}
+})();
+</script>
+<script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 </body></html>
