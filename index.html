@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta name="google-site-verification" content="RgId03gbTPYPpND19v1UlZNJcqDWk8iVc_BhtQ3AIj0" /><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>INNOS SOLAR DESIGNER 3D</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1320"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>INNOS SOLAR DESIGNER 3D</title><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b1320"><link rel="icon" type="image/png" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="mobile-web-app-capable" content="yes">
 <meta name="description" content="INNOS Solar Designer 3D: design, wire and simulate solar and battery systems in 3D, with a built-in inverter, fault and sizing lab.">
 <style>
 /* Layout: bench view. Left = the inverter, power flow and live readings. Right = everything you can change. */
@@ -191,6 +191,10 @@ header.top .grp{flex-wrap:nowrap;white-space:nowrap}
  #hintbar{display:none}
 }
 @media (prefers-reduced-motion:reduce){#pal,#side{transition:none}}
+#shFlow{position:absolute;left:10px;top:56px;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100% - 90px);pointer-events:none;z-index:3}
+#shFlow span{background:rgba(8,14,24,.82);border:1px solid var(--line);border-radius:999px;padding:3px 10px;font:600 12px var(--mono);white-space:nowrap;color:var(--fg)}
+#shFlow .pv{color:#ffb400;border-color:#7a5a00}#shFlow .chg{color:#35e07a;border-color:#1c6b3c}#shFlow .dis{color:#4aa8ff;border-color:#1e4f86}#shFlow .ac{color:#7fd0ff}#shFlow .idle{color:var(--mute)}
+@media (max-width:900px){#shFlow{top:8px}}
 </style></head><body>
 <div id="shMb"><b>INNOS SOLAR DESIGNER 3D</b></div>
 <div id="shTb"></div>
@@ -1224,10 +1228,10 @@ function resize(){
 }
 function render(time){
   setCam();CX.setTransform(DPR,0,0,DPR,0,0);
-  const g=CX.createLinearGradient(0,0,0,VH);g.addColorStop(0,'#232d3b');g.addColorStop(.55,'#161c26');g.addColorStop(1,'#0e1218');CX.fillStyle=g;CX.fillRect(0,0,VW,VH);
+  const g=CX.createLinearGradient(0,0,0,VH);{const sk=window.SKY?SKY():['#232d3b','#161c26','#0e1218'];g.addColorStop(0,sk[0]);g.addColorStop(.55,sk[1]);g.addColorStop(1,sk[2]);}CX.fillStyle=g;CX.fillRect(0,0,VW,VH);
   /* floor */
   const R=9,floor=[[-R,0,-R],[R,0,-R],[R,0,R],[-R,0,R]].map(proj);
-  if(floor.every(p=>p)){CX.beginPath();floor.forEach((p,i)=>i?CX.lineTo(p[0],p[1]):CX.moveTo(p[0],p[1]));CX.closePath();CX.fillStyle='#1d2530';CX.fill();}
+  if(floor.every(p=>p)){CX.beginPath();floor.forEach((p,i)=>i?CX.lineTo(p[0],p[1]):CX.moveTo(p[0],p[1]));CX.closePath();CX.fillStyle=window.SKY?SKY.ground():'#1d2530';CX.fill();}
   CX.lineWidth=1;
   for(let i=-R;i<=R;i++){for(const ax of[0,1]){const a=proj(ax?[-R,0,i]:[i,0,-R]),b=proj(ax?[R,0,i]:[i,0,R]);if(!a||!b)continue;CX.strokeStyle=i===0?'rgba(120,150,190,.35)':'rgba(120,150,190,.13)';CX.beginPath();CX.moveTo(a[0],a[1]);CX.lineTo(b[0],b[1]);CX.stroke();}}
   const prims=[];LABELS=[];GLOWS=[];TERMSCR=[];WSCR=[];CBOX=[];
@@ -1245,7 +1249,7 @@ function render(time){
     const sp=pts.map(proj);if(sp.some(q=>!q))continue;
     const dwarm=ratio>1?Math.min(1,(ratio-1)*1.5):0;
     for(let i=1;i<sp.length;i++){const z=(sp[i][2]+sp[i-1][2])/2;
-      prims.push({z:z-.02,d:'w',a:sp[i-1],b:sp[i],c:w.burned?'#222':(dwarm>0?`rgb(${220},${Math.round(120-90*dwarm)},40)`:col),w:Math.max(2.4,FOC*.012*(.7+.3*diam)/z)});}
+      prims.push({z:z-.02,d:'w',a:sp[i-1],b:sp[i],c:w.burned?'#222':(dwarm>0?`rgb(${220},${Math.round(120-90*dwarm)},40)`:col),w:Math.max(3.4,FOC*.017*(.7+.3*diam)/z)});}
     WSCR.push({w,pts:sp});
   }
   if(window.HOOK)HOOK(prims);
@@ -1257,7 +1261,7 @@ function render(time){
       if(p.d==='w'){CX.strokeStyle='rgba(255,255,255,.14)';CX.lineWidth=Math.max(.8,p.w*.3);CX.stroke();}}
   }
   /* current flow dashes */
-  for(const ws of WSCR){const I=ws.w.rt&&ws.w.rt.i||0;if(Math.abs(I)<.02||ws.w.burned)continue;
+  for(const ws of WSCR){const I=ws.w.rt&&ws.w.rt.i||0;if(window.FLOWARROWS||Math.abs(I)<.02||ws.w.burned)continue;
     CX.beginPath();ws.pts.forEach((q,i)=>i?CX.lineTo(q[0],q[1]):CX.moveTo(q[0],q[1]));
     CX.setLineDash([5,11]);CX.lineDashOffset=-(time/1000*30*(ws.w.rt.dir||1))%16;CX.strokeStyle=ws.w.rt.ac?'rgba(160,210,255,.95)':'rgba(255,230,120,.95)';CX.lineWidth=1.6;CX.stroke();CX.setLineDash([]);}
   /* glows */
@@ -1268,7 +1272,7 @@ function render(time){
   for(const b of CBOX){if(SEL&&SEL.kind==='c'&&SEL.id===b.c.id){CX.strokeStyle='#3fb8a5';CX.lineWidth=1.5;CX.setLineDash([6,4]);CX.strokeRect(b.x0-4,b.y0-4,b.x1-b.x0+8,b.y1-b.y0+8);CX.setLineDash([]);}}
   if(SEL&&SEL.kind==='w'){const ws=WSCR.find(x=>x.w.id===SEL.id);if(ws){CX.beginPath();ws.pts.forEach((q,i)=>i?CX.lineTo(q[0],q[1]):CX.moveTo(q[0],q[1]));CX.strokeStyle='rgba(63,184,165,.8)';CX.lineWidth=7;CX.globalAlpha=.55;CX.stroke();CX.globalAlpha=1;}}
   /* terminals */
-  for(const q of TERMSCR){const r=Math.max(6,FOC*.03/q.z),col=POLCOL[q.t.pol];
+  for(const q of TERMSCR){const r=Math.max(7.5,FOC*.036/q.z),col=POLCOL[q.t.pol];
     const hov=HOVER&&HOVER.c.id===q.c.id&&HOVER.t===q.t.id,st=WIRING&&WIRING.c.id===q.c.id&&WIRING.t===q.t.id;
     CX.beginPath();CX.arc(q.x,q.y,r+(hov||st?3:0),0,6.2832);CX.fillStyle=col;CX.fill();CX.lineWidth=hov||st?2.5:1.2;CX.strokeStyle=hov||st?'#fff':'rgba(255,255,255,.5)';CX.stroke();
     if(q.t.pol!=='A'){CX.fillStyle='#fff';CX.font='bold '+Math.max(8,r*1.5)+'px system-ui';CX.textAlign='center';CX.textBaseline='middle';CX.fillText(q.t.pol==='P'?'+':'-',q.x,q.y+.5);}
@@ -1277,7 +1281,7 @@ function render(time){
   }
   /* labels */
   LABELS.sort((a,b)=>b.z-a.z);CX.textAlign='center';CX.textBaseline='middle';
-  for(const l of LABELS){CX.font=Math.max(9,Math.min(14,l.sz*FOC/l.z/70*1.2))+'px system-ui';CX.fillStyle=l.c;CX.strokeStyle='rgba(0,0,0,.6)';CX.lineWidth=3;CX.strokeText(l.s,l.x,l.y);CX.fillText(l.s,l.x,l.y);}
+  {const dr=[];for(const l of LABELS.slice().reverse()){const fs=Math.max(11,Math.min(17,l.sz*FOC/l.z/70*1.5));CX.font='600 '+fs+'px system-ui';const tw=CX.measureText(l.s).width+10,th=fs*1.5,rx=l.x-tw/2,ry=l.y-th/2;if(dr.some(r=>rx<r[0]+r[2]+2&&rx+tw+2>r[0]&&ry<r[1]+r[3]+1&&ry+th+1>r[1]))continue;dr.push([rx,ry,tw,th]);const lt=(window.__lum?__lum(l.c):1)<.45;CX.fillStyle=lt?'rgba(238,242,247,.9)':'rgba(8,14,24,.76)';CX.beginPath();if(CX.roundRect)CX.roundRect(rx,ry,tw,th,5);else CX.rect(rx,ry,tw,th);CX.fill();CX.fillStyle=l.c;CX.fillText(l.s,l.x,l.y);}}
   /* wire label for selected / hovered wire */
   if(SEL&&SEL.kind==='w'){const ws=WSCR.find(x=>x.w.id===SEL.id);if(ws){const m=ws.pts[9];const s=`${ws.w.mm2} mm2  ${(ws.w.len||0).toFixed(1)} m  ${(Math.abs(ws.w.rt.i||0)).toFixed(1)} A`;CX.font='12px system-ui';CX.fillStyle='rgba(10,14,20,.9)';const w=CX.measureText(s).width+12;CX.fillRect(m[0]-w/2,m[1]-30,w,20);CX.fillStyle='#fff';CX.fillText(s,m[0],m[1]-20);}}
   /* rubber band */
@@ -2248,14 +2252,14 @@ function dl(name,blob){const a=document.createElement("a");a.href=URL.createObje
 const fn=()=>pname.replace(/[^\w\-]+/g,"_")||"project";
 const expJ=()=>{dl(fn()+".solar3d.json",new Blob([JSON.stringify(serialize())],{type:"application/json"}));say("Design exported")};
 const expP=()=>Q("#cv").toBlob(b=>{if(b){dl(fn()+".png",b);say("PNG exported")}else say("PNG export failed")});
-function about(){modal('<h2>INNOS SOLAR DESIGNER 3D</h2><p>The Solar Lab engine inside the Stage 1 workspace. Everything from Solar Lab is unchanged: 3D bench, wiring, solver, FR5K-SP inverter, faults, sun, house, auto design and calculators.</p><ul><li>Tap or click a library item to place it. Drag a round terminal onto another to run a cable.</li><li>Drag a device to move it. Double-click breakers and loads to switch them.</li><li>One finger turns the view around the centre, two fingers pinch to zoom. Double-tap, then drag, moves the whole view. View › Re-centre resets it.</li><li>Solar › Connect panels sets series and parallel wiring.</li><li>Keys: Del, Ctrl+Z/Y, Ctrl+C/V/D, R rotate, Ctrl+S save.</li><li>Changes autosave on this device. File › Export design keeps a backup file.</li></ul>')}
+function about(){modal('<h2>INNOS SOLAR DESIGNER 3D</h2><p>The Solar Lab engine inside the Stage 1 workspace. Everything from Solar Lab is unchanged: 3D bench, wiring, solver, FR5K-SP inverter, faults, sun, house, auto design and calculators.</p><ul><li>Tap or click a library item to place it. Drag a round terminal onto another to run a cable.</li><li>Drag a device to move it. Double-click breakers and loads to switch them.</li><li>One finger turns the view around the centre, two fingers pinch to zoom. Double-tap, then drag, moves the whole view. View › Re-centre resets it.</li><li>Solar › Connect panels sets series and parallel wiring. Solar › Battery bank on one rack gathers and wires all batteries.</li><li>The arrows follow the simulated current: amber solar, green charging, blue discharging, light blue AC. The sky follows the sun setting.</li><li>Keys: Del, Ctrl+Z/Y, Ctrl+C/V/D, R rotate, Ctrl+S save.</li><li>Changes autosave on this device. File › Export design keeps a backup file.</li></ul>')}
 /* ----- menus ----- */
 const M={File:[["New project",newP],["Save","Ctrl+S",save],["Save as…",saveAs],["Open…",openDlg],["Export design (.json)",expJ],["Import design…",()=>Q("#btnLoad").click()],["Export PNG",expP]],
 Edit:[["Undo","Ctrl+Z",()=>hist("undoB")],["Redo","Ctrl+Y",()=>hist("redoB")],["Copy","Ctrl+C",copy],["Paste","Ctrl+V",paste],["Duplicate","Ctrl+D",dup],["Rotate 90°","R",rot],["Delete","Del",del],["Clear canvas",()=>{if(!COMPS.length||confirm("Remove everything from the canvas?"))Q("#btnClear").click()}]],
-View:[["Isometric",()=>view("home")],["Top",()=>view("top")],["Front",()=>view("front")],["Re-centre view",()=>recenter()],["Focus on selected",()=>Q("#zFocus").click()],["Zoom in",()=>zoom(.8)],["Zoom out",()=>zoom(1.25)],["Component library",()=>mobile()?drawer("#pal"):Q("#shSrch").focus()],["Properties",()=>openSide("insp")]],
+View:[["Isometric",()=>view("home")],["Top",()=>view("top")],["Front",()=>view("front")],["Fit everything in view",()=>fitAll()],["Re-centre view",()=>recenter()],["Focus on selected",()=>Q("#zFocus").click()],["Zoom in",()=>zoom(.8)],["Zoom out",()=>zoom(1.25)],["Component library",()=>mobile()?drawer("#pal"):Q("#shSrch").focus()],["Properties",()=>openSide("insp")]],
 Insert:[["Component library",()=>mobile()?drawer("#pal"):Q("#shSrch").focus()],["Auto design…",()=>openSide("design")],["House…",()=>openSide("house")]],
-Solar:[["Connect panels (series / parallel)…",pvDlg],["Sun and panel angles",()=>openSide("sun")],["House",()=>openSide("house")],["Auto design",()=>openSide("design")]],
-Simulation:[["Run / pause",pause],["Day cycle",()=>Q("#dayc").click()],["Inverter panel",()=>openSide("inv")],["Live monitor",()=>openSide("mon")],["Controls",()=>openSide("ctl")],["Fault diagnosis",()=>openSide("flt")]],
+Solar:[["Connect panels (series / parallel)…",pvDlg],["Battery bank on one rack…",bankDlg],["Sun and panel angles",()=>openSide("sun")],["House",()=>openSide("house")],["Auto design",()=>openSide("design")]],
+Simulation:[["Presentation: auto day on / off",()=>togglePres()],["Run / pause",pause],["Day cycle",()=>Q("#dayc").click()],["Inverter panel",()=>openSide("inv")],["Live monitor",()=>openSide("mon")],["Controls",()=>openSide("ctl")],["Fault diagnosis",()=>openSide("flt")]],
 Engineering:[["Summary",()=>openSide("sum")],["Calculators",()=>openSide("calc")],["Duties",()=>openSide("duty")],["Load panel",()=>openSide("lds")],["Log",()=>openSide("log")]],
 Help:[["Controls and about",about]]};
 let openM=null;
@@ -2264,7 +2268,7 @@ Object.keys(M).forEach(k=>{const b=document.createElement("button");b.textConten
 Q("#shDd").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;const m=M[openM][+b.dataset.m];hide();m[m.length-1]()};
 document.addEventListener("click",e=>{if(!e.target.closest("#shDd"))hide()});
 /* ----- toolbar ----- */
-const TB=[["↶","Undo",()=>hist("undoB")],["↷","Redo",()=>hist("redoB")],0,["⧉","Copy",copy],["📋","Paste",paste],["❐","Duplicate",dup],["⟳","Rotate",rot],["🗑","Delete",del],0,["☰","Library",()=>mobile()?drawer("#pal"):Q("#shSrch").focus()],["⚙","Properties",()=>openSide("insp")],["▣","Inverter",()=>openSide("inv")],["⏯","Run/Pause",pause],["💾","Save",save]];
+const TB=[["↶","Undo",()=>hist("undoB")],["↷","Redo",()=>hist("redoB")],0,["⧉","Copy",copy],["📋","Paste",paste],["❐","Duplicate",dup],["⟳","Rotate",rot],["🗑","Delete",del],0,["☰","Library",()=>mobile()?drawer("#pal"):Q("#shSrch").focus()],["⚙","Properties",()=>openSide("insp")],["▣","Inverter",()=>openSide("inv")],["⛶","Fit",()=>fitAll()],["⏯","Run/Pause",pause],["💾","Save",save]];
 Q("#shTb").innerHTML=TB.map((t,i)=>t?'<button data-i="'+i+'" aria-label="'+t[1]+'"><span>'+t[0]+"</span>"+t[1]+"</button>":"<hr>").join("");
 Q("#shTb").onclick=e=>{const b=e.target.closest("[data-i]");if(b)TB[+b.dataset.i][2]()};
 /* ----- library search ----- */
@@ -2293,7 +2297,7 @@ cv.addEventListener("pointerdown",e=>{const[x,y]=cp(e),now=performance.now();
  else{tap.ok=false;tap.down={x,y,id:e.pointerId}}});
 cv.addEventListener("pointerup",e=>{if(tap.down&&tap.down.id===e.pointerId){const[x,y]=cp(e);if(Math.hypot(x-tap.down.x,y-tap.down.y)<12){tap.ok=true;tap.t=performance.now();tap.x=x;tap.y=y}tap.down=null}});
 const recenter=()=>{CAM.t[0]=0;CAM.t[1]=.7;CAM.t[2]=0;say("View centred")};
-const hb=Q("#hintbar");if(hb)hb.textContent+=" Drag empty space to turn around the centre. Double-tap, then drag, to move the whole view.";
+
 /* ----- connect panels in series / parallel (hidden under Solar menu) ----- */
 function pvInfo(mode,n,m){const all=COMPS.filter(c=>c.type==="pv"),w=all[0]?all[0].p.w:550,sp=PV_SPECS[w]||PV_SPECS[250],imp=w/sp.vmp,ser=mode==="S"?n:m,par=mode==="S"?m:n;
  return{need:n*m,have:all.length,vmp:ser*sp.vmp,voc:ser*sp.voc,imp:par*imp,p:n*m*w}}
@@ -2339,6 +2343,118 @@ function pvDlg(){
  ["pvMode","pvN","pvM"].forEach(id=>g(id).addEventListener("input",upd));upd();
  g("pvGo").onclick=()=>{const mode=g("pvMode").value,n=Math.max(1,Math.min(20,Math.round(+g("pvN").value||1))),m=Math.max(1,Math.min(20,Math.round(+g("pvM").value||1)));
   if(n*m>40)return say("Please use 40 panels or fewer.");const r=connectPV(mode,n,m,g("pvArr").checked);Q("#shMd").style.display="none";say(r)}}
+
+/* ================= Clear picture, one battery rack, synchronized presentation ================= */
+const hexc=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mixc=(a,b,t)=>"#"+a.map((v,i)=>Math.round(v+(b[i]-v)*t).toString(16).padStart(2,"0")).join("");
+const PAL={night:["#0a111e","#101a2b","#0b1018","#121820"].map(hexc),dusk:["#2c3a6b","#c96a3b","#2b2420","#3a2f2c"].map(hexc),day:["#2f78c4","#9ccbee","#3b4b5a","#7d8b96"].map(hexc)};
+function skyMix(){let el=Math.asin(clamp(LDIR[1],-1,1))*180/Math.PI;if(ENV.irr<8)el=Math.min(el,1);let a,b,t;
+ if(el<=2){a=b=PAL.night;t=0}else if(el<12){a=PAL.night;b=PAL.dusk;t=(el-2)/10}else if(el<30){a=PAL.dusk;b=PAL.day;t=(el-12)/18}else{a=b=PAL.day;t=0}
+ const cl=el>12?clamp(1-ENV.irr/700,0,1)*.55:0,gray=hexc("#6b7480");
+ return[0,1,2,3].map(i=>{const c=mixc(a[i],b[i],t);return cl?mixc(hexc(c),gray,cl):c})}
+window.SKY=()=>skyMix();window.SKY.ground=()=>skyMix()[3];
+window.__lum=c=>{const m=/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(c||"");if(!m)return 1;let h=m[1];if(h.length===3)h=h.replace(/./g,"$&$&");const v=hexc("#"+h);return(.3*v[0]+.59*v[1]+.11*v[2])/255};
+window.FLOWARROWS=true;
+{const d0=T.bat.dyn;T.bat.dyn=function(c,M){if(c.y>.05){const q=this.pre(c),d=q.dim;text(M,[0,d[1]+.1,0],q.v+"V "+q.ah+"Ah","#e5eaf0",9)}else d0.call(this,c,M)}}
+function fitAll(){const cs=COMPS.filter(c=>T[c.type]&&T[c.type].size);if(!cs.length)return;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;cs.forEach(c=>{x0=Math.min(x0,c.x);x1=Math.max(x1,c.x);z0=Math.min(z0,c.z);z1=Math.max(z1,c.z)});
+ CAM.t=[(x0+x1)/2,.7,(z0+z1)/2];CAM.dist=Math.max(8,Math.max(x1-x0,z1-z0)*1.4);
+ const top=Math.min(100,VH*.2),bot=VH*.95,L=VW*.05,Rr=VW*.95;
+ for(let k=0;k<18;k++){setCam();let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9,bad=false;
+  for(const c of cs){const t=T[c.type],sz=t.size(c),y0=t.mount?c.y:(c.y||0);for(const sx of[-.5,.5])for(const sy of[0,1])for(const sz2 of[-.5,.5]){const q=proj(toWorld({x:c.x,y:y0,z:c.z,rot:c.rot,type:c.type},[sx*sz[0],sy*sz[1],sz2*sz[2]]));if(!q){bad=true;continue}mnx=Math.min(mnx,q[0]);mxx=Math.max(mxx,q[0]);mny=Math.min(mny,q[1]);mxy=Math.max(mxy,q[1])}}
+  if(bad){CAM.dist*=1.25;continue}
+  const sc=Math.max((mxx-mnx)/(Rr-L),(mxy-mny)/(bot-top)),cx=(mnx+mxx)/2,cy=(mny+mxy)/2,tx=(L+Rr)/2,ty=(top+bot)/2;
+  const dx=(cx-tx)/FOC*CAM.dist,dy=(cy-ty)/FOC*CAM.dist;
+  CAM.t=[CAM.t[0]+RGT[0]*dx-UPV[0]*dy*-1*-1,CAM.t[1]+RGT[1]*dx-UPV[1]*dy*-1*-1,CAM.t[2]+RGT[2]*dx-UPV[2]*dy*-1*-1];
+  CAM.t[1]=clamp(CAM.t[1],.3,3);CAM.dist=clamp(CAM.dist*Math.pow(sc,.9),4,40);if(Math.abs(sc-1)<.03&&Math.abs(cx-tx)<8&&Math.abs(cy-ty)<8)break}}
+function bankDetect(){const bats=COMPS.filter(c=>c.type==="bat");if(!bats.length)return null;const ids=new Set(bats.map(c=>c.id)),nx={},hin={};
+ for(const w of WIRES)if(ids.has(w.a.c)&&ids.has(w.b.c)){let f=null;if(w.a.t==="N"&&w.b.t==="P")f=[w.a.c,w.b.c];else if(w.a.t==="P"&&w.b.t==="N")f=[w.b.c,w.a.c];if(f){nx[f[0]]=f[1];hin[f[1]]=1}}
+ const lens=[];for(const c of bats){if(hin[c.id])continue;let n=1,cur=c.id,g=0;while(nx[cur]&&g++<60){cur=nx[cur];n++}lens.push(n)}
+ const ok=lens.length&&lens.every(x=>x===lens[0])&&lens[0]*lens.length===bats.length;
+ const v=(T.bat.pre(bats[0]).v)||12,hy=COMPS.some(c=>c.type==="hybrid"),n=ok?lens[0]:(hy?Math.max(1,Math.round(48/v)):1);
+ return{count:bats.length,n,m:ok?lens.length:Math.max(1,Math.ceil(bats.length/n)),exact:!!ok}}
+function gatherBank(n,m){
+ const need=n*m;let bats=COMPS.filter(c=>c.type==="bat");
+ const base=bats[0]?{kind:bats[0].p.kind,soc:bats[0].p.soc==null?65:bats[0].p.soc}:{kind:"LiFePO4 12.8V 100Ah",soc:65};
+ let added=0;while(bats.length<need){const c=addComp("bat",undefined,undefined,Object.assign({},base),false);if(!c)break;bats.push(c);added++}
+ const use=bats.slice(0,need),drop=bats.slice(need),bset=new Set(bats.map(c=>c.id));
+ const bankBuses=COMPS.filter(c=>{if(c.type!=="bus")return false;let b=0,o=0;for(const w of WIRES){const e=[w.a,w.b];if(!e.some(x=>x.c===c.id))continue;const ot=e.find(x=>x.c!==c.id);if(ot&&bset.has(ot.c))b++;else o++}return b>0&&o<=1});
+ const GR=new Set([...bset,...bankBuses.map(c=>c.id)]),ext={P:null,N:null};
+ for(const w of WIRES)for(const[s,o]of[[w.a,w.b],[w.b,w.a]])if(GR.has(s.c)&&!GR.has(o.c)){const tm=termInfo(compById(s.c),s.t);if(tm&&!ext[tm.pol])ext[tm.pol]={c:o.c,t:o.t,mm:w.mm2}}
+ WIRES=WIRES.filter(w=>!(GR.has(w.a.c)||GR.has(w.b.c)));
+ const dead=new Set([...bankBuses.map(c=>c.id),...drop.map(c=>c.id)]);COMPS=COMPS.filter(c=>!dead.has(c.id));
+ const anc=COMPS.find(c=>c.type==="hybrid")||COMPS.find(c=>c.type==="pwm")||COMPS.find(c=>c.type==="dcac"),ax=anc?anc.x:0,az=anc?anc.z:0;
+ const d=T.bat.pre(use[0]).dim,gap=.05,colW=d[0]+gap,rowD=d[2]+.12,cols=Math.min(n,12),rps=Math.ceil(n/cols),tr=m*rps;
+ const Wd=cols*colW-gap,Dp=tr*rowD-.12,cx=ax,cz=az+1.25+Dp/2+.1;
+ use.forEach((c,k)=>{const j=Math.floor(k/n),i=k%n,col=i%cols,rw=Math.floor(i/cols);c.x=Math.round((cx-(cols-1)/2*colW+col*colW)*100)/100;c.z=Math.round((cz-(tr-1)/2*rowD+(j*rps+rw)*rowD)*100)/100;c.y=.14;c.rot=0});
+ const mm=ext.P?ext.P.mm:16,W=(a,ta,b,tb,mmx)=>addWire({c:a.id,t:ta},{c:b.id,t:tb},mmx||mm,true);
+ for(let j=0;j<m;j++)for(let i=0;i<n-1;i++)W(use[j*n+i],"N",use[j*n+i+1],"P",16);
+ const st=j=>use[j*n],en=j=>use[j*n+n-1];let plus,minus;
+ if(m===1){plus=[st(0),"P"];minus=[en(0),"N"]}
+ else if(m<=5){const bp=addComp("bus",cx-Wd/2-.62,cz,{pol:"P"},false),bn=addComp("bus",cx+Wd/2+.62,cz,{pol:"N"},false);bp.rot=90;bn.rot=90;bp.y=bn.y=.14;
+  for(let j=0;j<m;j++){W(st(j),"P",bp,"t"+j);W(en(j),"N",bn,"t"+j)}plus=[bp,"t5"];minus=[bn,"t5"]}
+ else{for(let j=0;j<m-1;j++){W(st(j),"P",st(j+1),"P");W(en(j),"N",en(j+1),"N")}plus=[st(0),"P"];minus=[en(0),"N"]}
+ let to=ext;if(!ext.P&&!ext.N){const h=COMPS.find(c=>c.type==="hybrid"&&!WIRES.some(w=>(w.a.c===c.id&&w.a.t==="bP")||(w.b.c===c.id&&w.b.t==="bP")));if(h)to={P:{c:h.id,t:"bP"},N:{c:h.id,t:"bN"}}}
+ if(ext.P&&ext.N&&ext.P.c===ext.N.c){const e=compById(ext.P.c);if(e&&e.type==="brkDC"){e.x=cx;e.z=az+.8}}
+ let joined=0;if(to.P&&W(plus[0],plus[1],compById(to.P.c),to.P.t))joined++;if(to.N&&W(minus[0],minus[1],compById(to.N.c),to.N.t))joined++;
+ SEL=null;inspector();markDirty();
+ const q=T.bat.pre(use[0]);return need+" batteries on one rack: "+n+" in series x "+m+" in parallel = "+(n*q.v).toFixed(1)+" V, "+m*q.ah+" Ah."+(joined===2?" Joined to the existing battery connections.":" Bank ends are free: + on the first battery, - on the last.")+(drop.length?" "+drop.length+" extra removed.":"")}
+function bankDlg(){const d=bankDetect();if(!d)return say("Place a battery first.");
+ modal('<h2>Battery bank on one rack</h2><div class="ctl"><label>Batteries in series in each string</label><span><input type="number" id="bkN" value="'+d.n+'" min="1" max="24" style="width:70px"></span></div>'+
+ '<div class="ctl"><label>Strings in parallel</label><span><input type="number" id="bkM" value="'+d.m+'" min="1" max="10" style="width:70px"></span></div><p id="bkPrev"></p><p class="note">All batteries are moved onto one rack in front of the inverter and wired with short jumpers and two busbars. Batteries you do not need are removed.</p><p><button class="btn on" id="bkGo">Gather and wire</button></p>');
+ const g=id=>Q("#"+id),val=()=>[Math.max(1,Math.min(24,Math.round(+g("bkN").value||1))),Math.max(1,Math.min(10,Math.round(+g("bkM").value||1)))];
+ const upd=()=>{const[n,m]=val(),q=T.bat.pre(COMPS.find(c=>c.type==="bat")),V=n*q.v,hy=COMPS.some(c=>c.type==="hybrid"),dc=COMPS.find(c=>c.type==="dcac");let w="";
+  if(hy&&(V<40||V>60))w="Warning: the hybrid inverter expects about 48 V. ";if(dc&&Math.abs(V-dc.p.sys)>dc.p.sys*.35)w="Warning: the inverter expects "+dc.p.sys+" V. ";
+  g("bkPrev").textContent=w+n*m+" batteries: "+V.toFixed(1)+" V, "+m*q.ah+" Ah, "+(V*m*q.ah/1000).toFixed(1)+" kWh."};
+ g("bkN").addEventListener("input",upd);g("bkM").addEventListener("input",upd);upd();
+ g("bkGo").onclick=()=>{const[n,m]=val();const r=gatherBank(n,m);fitAll();Q("#shMd").style.display="none";say(r)}}
+let rk={key:"",M:null};const ph0=window.HOOK;
+window.HOOK=function(p){ph0&&ph0(p);try{const bs=COMPS.filter(c=>c.type==="bat"&&c.y>.05);if(bs.length<2)return;let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9,mh=0;
+ bs.forEach(c=>{const d=T.bat.pre(c).dim,sw=c.rot%180?d[2]:d[0],sd=c.rot%180?d[0]:d[2];x0=Math.min(x0,c.x-sw/2);x1=Math.max(x1,c.x+sw/2);z0=Math.min(z0,c.z-sd/2);z1=Math.max(z1,c.z+sd/2);mh=Math.max(mh,d[1])});
+ if(x1-x0>9||z1-z0>7)return;const b=G&&G.batA&&G.batA[0],lab=b?"Battery bank "+b.v.toFixed(1)+" V "+Math.round(b.ah)+" Ah ("+(b.ser||1)+"S "+(b.par||1)+"P)":"Battery bank",key=[x0,x1,z0,z1,mh,lab].map(v=>typeof v==="number"?v.toFixed(2):v).join();
+ if(key!==rk.key){const M=newM(),w=x1-x0+.16,dd=z1-z0+.16;box(M,x0-.08,.06,z0-.08,w,.08,dd,"#222831");[[x0-.08,z0-.08],[x1+.02,z0-.08],[x0-.08,z1+.02],[x1+.02,z1+.02]].forEach(q=>box(M,q[0],0,q[1],.06,.06,.06,"#2b323b"));
+  box(M,x0-.08,.06,z1+.05,w,.09,.03,"#323a45");text(M,[(x0+x1)/2,.14+mh+.3,(z0+z1)/2],lab,"#ffe9a3",12);rk={key,M}}
+ addModel({x:0,y:0,z:0,rot:0,type:"rack"},rk.M,p)}catch(e){}};
+{const a0=window.autoDesign;window.autoDesign=function(o){const r=a0(o);try{if(r&&r.sb&&r.pb){gatherBank(r.sb,r.pb);fitAll()}}catch(e){console.error(e)}return r}}
+try{if(!localStorage.getItem("innosRack1")){localStorage.setItem("innosRack1","1");const d=bankDetect();if(d&&d.exact&&COMPS.filter(c=>c.type==="bat").some(c=>c.y<.05)){gatherBank(d.n,d.m)}}}catch(e){}
+setTimeout(()=>{try{resize()}catch(e){}fitAll()},60);
+let ph=0,lt=performance.now(),cls={},clsK="";
+function wireKinds(){const par=new Map(),find=a=>{while(par.get(a)!==a){par.set(a,par.get(par.get(a)));a=par.get(a)}return a},un=(a,b)=>{a=find(a);b=find(b);if(a!==b)par.set(a,b)};
+ WIRES.forEach(w=>par.set(w.id,w.id));const by={};WIRES.forEach(w=>{for(const e of[w.a,w.b])(by[e.c+":"+e.t]=by[e.c+":"+e.t]||[]).push(w.id)});
+ for(const c of COMPS){const tp=T[c.type];if(c.type==="bus"){const ids=[];for(const tm of termsOf(c))(by[c.id+":"+tm.id]||[]).forEach(i=>ids.push(i));ids.slice(1).forEach(i=>un(ids[0],i))}
+  else if(tp.links)for(const[a,b]of tp.links){const ids=[...(by[c.id+":"+a]||[]),...(by[c.id+":"+b]||[])];ids.slice(1).forEach(i=>un(ids[0],i))}}
+ const kind={},mark=(id,k)=>{const g=find(id);if(!kind[g]||k==="pv"||(k==="bat"&&kind[g]!=="pv"))kind[g]=k};
+ WIRES.forEach(w=>{for(const e of[w.a,w.b]){const c=compById(e.c);if(!c)continue;if(c.type==="pv")mark(w.id,"pv");else if(c.type==="bat")mark(w.id,"bat");
+  else if(c.type==="hybrid"){if(e.t==="pvP"||e.t==="pvN")mark(w.id,"pv");else if(e.t==="bP"||e.t==="bN")mark(w.id,"bat")}
+  else if(c.type==="pwm"){if(e.t[0]==="p")mark(w.id,"pv");else if(e.t[0]==="b")mark(w.id,"bat")}else if(c.type==="dcac"&&e.t[0]==="d")mark(w.id,"bat")}});
+ const out={};WIRES.forEach(w=>out[w.id]=kind[find(w.id)]||"dc");return out}
+function flowOverlay(){if(!WSCR||!WSCR.length)return;const now=performance.now(),dt=Math.min(.1,(now-lt)/1000);lt=now;if(ENV.speed>0)ph+=dt;
+ const sig=WIRES.length+":"+COMPS.length+":"+WIRES.reduce((a,w)=>a+w.id,0);if(sig!==clsK){cls=wireKinds();clsK=sig}
+ const bs=bankSt(),ib=bs?bs.ib:(S.sim?S.sim.ib:0);let n=0;CX.save();CX.lineCap="round";CX.lineJoin="round";
+ for(const ws of WSCR){const w=ws.w,rt=w.rt||{},I=Math.abs(rt.i||0);if(I<.05||w.burned)continue;
+  const col=rt.ac?"#7fd0ff":({pv:"#ffb400",bat:ib<0?"#4aa8ff":"#35e07a",dc:"#ffd35a"}[cls[w.id]]||"#ffd35a");
+  const P=ws.pts,L=[0];for(let i=1;i<P.length;i++)L.push(L[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));const tot=L[L.length-1];if(tot<28)continue;
+  const dir=(rt.dir||1)>=0?1:-1,sp=52,speed=38+Math.min(90,Math.sqrt(I)*14),off=(((ph*speed*dir)%sp)+sp)%sp,z=(P[0][2]+P[P.length-1][2])/2,a=clamp(FOC*.019/z,5,12);
+  CX.strokeStyle=col;CX.shadowColor=col;CX.shadowBlur=9;CX.lineWidth=clamp(a*.38,2,4);let seg=1;
+  for(let s=off;s<tot;s+=sp){while(seg<L.length-1&&L[seg]<s)seg++;const t=(s-L[seg-1])/Math.max(.001,L[seg]-L[seg-1]),x=P[seg-1][0]+(P[seg][0]-P[seg-1][0])*t,y=P[seg-1][1]+(P[seg][1]-P[seg-1][1])*t,an=Math.atan2(P[seg][1]-P[seg-1][1],P[seg][0]-P[seg-1][0])+(dir<0?Math.PI:0);
+   CX.save();CX.translate(x,y);CX.rotate(an);CX.beginPath();CX.moveTo(-a,-a*.8);CX.lineTo(a*.35,0);CX.lineTo(-a,a*.8);CX.stroke();CX.restore();n++}}
+ CX.restore();window.__arrows=n}
+{const r0=window.render;window.render=function(t){r0(t);try{flowOverlay()}catch(e){}}}
+const fl=document.createElement("div");fl.id="shFlow";Q(".stage").appendChild(fl);
+function bankSt(){const b=G&&G.batA&&G.batA[0];return b&&b.st}
+function paintFlow(){try{const hy=COMPS.some(c=>c.type==="hybrid"),m=S.sim,bs=bankSt();let pv,load,pb,soc,gridHtml="";
+ if(hy){pv=m.pvW;load=m.out.w;pb=m.pb||0;soc=S.bat.soc;gridHtml=m.gridExpW>5?'<span class="ac">Grid export '+f(m.gridExpW,0)+" W</span>":m.gridInW>5?'<span class="ac">Grid in '+f(m.gridInW,0)+" W</span>":'<span class="idle">Grid '+(S.grid.on?"standby":"off")+"</span>"}
+ else{pv=COMPS.filter(c=>c.type==="pwm").reduce((a,c)=>a+(c.rt.ipv||0)*(c.rt.v||0),0);load=COMPS.filter(c=>T[c.type].load).reduce((a,c)=>a+(c.rt.pw||0),0);pb=bs?(bs.ib||0)*(bs.vb||0):0;soc=bs?bs.st&&bs.soc!=null?bs.soc:bs.soc:S.bat.soc}
+ if(bs&&bs.soc!=null)soc=bs.soc;const sc=f(soc,0)+"%";
+ const bat=pb>5?'<span class="chg">▼ Battery charging '+f(pb,0)+" W · "+sc+"</span>":pb<-5?'<span class="dis">▲ Battery discharging '+f(-pb,0)+" W · "+sc+"</span>":'<span class="idle">Battery idle · '+sc+"</span>";
+ fl.innerHTML='<span class="pv">☀ Sun '+f(ENV.irr,0)+" W/m² · PV "+f(pv,0)+" W</span>"+bat+gridHtml+'<span class="ac">💡 Load '+f(load,0)+" W</span>"}catch(e){}}
+setInterval(paintFlow,250);paintFlow();
+
+/* ===== one clock for everything: sun, sky, power and flows ===== */
+{const dc=Q("#dayc"),fire=(e,t)=>e.dispatchEvent(new Event(t)),syncSun=()=>{const ck=Q("#s-ck");if(ck&&!ck.checked){ck.checked=true;fire(ck,"change")}};
+ dc.addEventListener("change",()=>{if(dc.checked)syncSun()});
+ let PRES=null;
+ window.togglePres=()=>{const sp=Q("#speed");
+  if(!PRES){PRES={speed:sp.value,opp:S.set.OPP};sp.value="1800";fire(sp,"change");S.set.OPP="PBG";dc.checked=true;fire(dc,"change");syncSun();ENV.hour=6;ENV.auto=true;closeDrawers();fitAll();say("Presentation: a full day in about 50 seconds. Sun, sky, power and battery follow one clock.")}
+  else{sp.value=PRES.speed;fire(sp,"change");S.set.OPP=PRES.opp;PRES=null;say("Presentation stopped")}}}
 })();
 </script>
 <script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol)){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
